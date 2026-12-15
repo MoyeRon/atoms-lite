@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Download, Layers, RefreshCw } from "lucide-react";
+import { ArrowLeft, Check, Download, Layers, Link2, RefreshCw } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { copyTextWithFallback } from "@/lib/clipboard";
 import type { ProjectRecord, TrackId } from "@/lib/types";
 
 export function ShareClient({
@@ -15,6 +16,24 @@ export function ShareClient({
 }) {
   const [track, setTrack] = useState<TrackId>(initialTrack);
   const [nonce, setNonce] = useState(1);
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  async function handleCopy() {
+    const url = `${window.location.origin}/share/${encodeURIComponent(project.id)}?track=${track}`;
+    const ok = await copyTextWithFallback(url);
+    if (ok) {
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 1800);
+    }
+  }
 
   return (
     <div className="flex h-screen flex-col bg-canvas text-ink">
@@ -72,6 +91,28 @@ export function ShareClient({
           >
             <RefreshCw className="h-3 w-3" />
             刷新
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleCopy()}
+            className={`hidden items-center gap-1 rounded-md border px-2 py-1 text-xs sm:inline-flex ${
+              copied
+                ? "border-ok/40 text-ok"
+                : "border-line bg-elevated text-ink hover:border-lineStrong"
+            }`}
+            title="复制当前分享链接"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3 w-3" />
+                已复制
+              </>
+            ) : (
+              <>
+                <Link2 className="h-3 w-3" />
+                复制链接
+              </>
+            )}
           </button>
           <a
             href={`/api/apps/${encodeURIComponent(project.id)}/export?track=${track}`}

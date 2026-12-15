@@ -413,6 +413,8 @@ export function WorkspaceClient({
             trackB={trackB}
             trackAProgress={trackAProgress}
             trackBProgress={trackBProgress}
+            trackAScore={judge?.trackA.total ?? null}
+            trackBScore={judge?.trackB.total ?? null}
             winnerTrack={winnerTrack}
             selectedTrack={selectedTrack}
             onSelectTrack={handleSelectTrack}

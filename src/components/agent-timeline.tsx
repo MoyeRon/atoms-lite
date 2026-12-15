@@ -37,6 +37,8 @@ interface AgentTimelineProps {
   trackB: TrackArtifact | null;
   trackAProgress: TrackLiveProgress;
   trackBProgress: TrackLiveProgress;
+  trackAScore: number | null;
+  trackBScore: number | null;
   winnerTrack: TrackId | null;
   selectedTrack: TrackId;
   onSelectTrack: (t: TrackId) => void;
@@ -61,6 +63,7 @@ function TrackRaceCard({
   styleLabel,
   progress,
   artifact,
+  score,
   isWinner,
   isSelected,
   onSelect,
@@ -70,6 +73,7 @@ function TrackRaceCard({
   styleLabel: string;
   progress: TrackLiveProgress;
   artifact: TrackArtifact | null;
+  score: number | null;
   isWinner: boolean;
   isSelected: boolean;
   onSelect: () => void;
@@ -120,6 +124,11 @@ function TrackRaceCard({
           <span className="text-xs font-semibold text-ink">{agentName}</span>
         </div>
         <div className="flex items-center gap-1.5">
+          {score !== null && (
+            <span className="rounded-full border border-line bg-elevated px-2 py-0.5 font-mono text-[10px] font-semibold text-ink">
+              {score} 分
+            </span>
+          )}
           {isWinner && (
             <span
               style={{ backgroundColor: "var(--ok-soft)" }}
@@ -184,6 +193,8 @@ export function AgentTimeline({
   trackB,
   trackAProgress,
   trackBProgress,
+  trackAScore,
+  trackBScore,
   winnerTrack,
   selectedTrack,
   onSelectTrack,
@@ -275,6 +286,7 @@ export function AgentTimeline({
             styleLabel="效率工作台派"
             progress={trackAProgress}
             artifact={trackA}
+            score={trackAScore}
             isWinner={winnerTrack === "A"}
             isSelected={selectedTrack === "A"}
             onSelect={() => onSelectTrack("A")}
@@ -285,6 +297,7 @@ export function AgentTimeline({
             styleLabel="精致体验派"
             progress={trackBProgress}
             artifact={trackB}
+            score={trackBScore}
             isWinner={winnerTrack === "B"}
             isSelected={selectedTrack === "B"}
             onSelect={() => onSelectTrack("B")}

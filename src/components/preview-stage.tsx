@@ -1,17 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  Check,
   Code,
   Columns2,
   Download,
   ExternalLink,
+  Link2,
   Loader2,
   Monitor,
   RefreshCw,
   Smartphone,
 } from "lucide-react";
+import { copyTextWithFallback } from "@/lib/clipboard";
 import type { TrackArtifact, TrackId } from "@/lib/types";
 
 type ViewMode = "single" | "split" | "code";
@@ -37,6 +40,24 @@ export function PreviewStage({
   const [viewMode, setViewMode] = useState<ViewMode>("single");
   const [device, setDevice] = useState<DeviceMode>("desktop");
   const [refreshNonce, setRefreshNonce] = useState(1);
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  async function handleCopyShareUrl() {
+    const url = `${window.location.origin}/share/${encodeURIComponent(projectId)}?track=${selectedTrack}`;
+    const ok = await copyTextWithFallback(url);
+    if (ok) {
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 1800);
+    }
+  }
 
   const activeArtifact = selectedTrack === "B" ? trackB : trackA;
   const bothReady = Boolean(trackA?.html && trackB?.html);
@@ -160,6 +181,29 @@ export function PreviewStage({
             <Download className="h-3.5 w-3.5" />
             导出 .html
           </a>
+
+          <button
+            type="button"
+            onClick={() => void handleCopyShareUrl()}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs transition ${
+              copied
+                ? "border-ok/40 text-ok"
+                : "border-line bg-surface text-ink hover:border-lineStrong"
+            }`}
+            title="复制可直接分享给评测人的独立体验链接"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5" />
+                已复制
+              </>
+            ) : (
+              <>
+                <Link2 className="h-3.5 w-3.5" />
+                复制链接
+              </>
+            )}
+          </button>
 
           <Link
             href={`/share/${projectId}?track=${selectedTrack}`}

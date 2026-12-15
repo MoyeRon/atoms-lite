@@ -295,7 +295,7 @@ export async function* runRacePipeline(
             { role: "user", content: prompt.user },
           ],
           {
-            maxTokens: 5600,
+            maxTokens: 7600,
             timeoutMs: 92_000,
             temperature: track === "A" ? 0.5 : 0.72,
             signal,
