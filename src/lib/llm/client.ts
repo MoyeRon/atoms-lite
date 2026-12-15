@@ -195,34 +195,46 @@ async function readStreamedResponse(
   let buffer = "";
   let fullContent = "";
 
+  const processLine = (rawLine: string) => {
+    const line = rawLine.trim();
+    if (!line || !line.startsWith("data:")) return;
+    const dataStr = line.slice(5).trim();
+    if (dataStr === "[DONE]") return;
+    try {
+      const parsed = JSON.parse(dataStr) as {
+        choices?: { delta?: { content?: string }; message?: { content?: string } }[];
+      };
+      const delta =
+        parsed.choices?.[0]?.delta?.content ??
+        parsed.choices?.[0]?.message?.content ??
+        "";
+      if (delta) {
+        fullContent += delta;
+        onChunk?.(delta, fullContent.length);
+      }
+    } catch {
+      // Ignore partial or non-JSON keepalive frames
+    }
+  };
+
   while (true) {
     const { done, value } = await reader.read();
-    if (done) break;
+    if (done) {
+      buffer += decoder.decode();
+      break;
+    }
     buffer += decoder.decode(value, { stream: true });
 
     let idx: number;
     while ((idx = buffer.indexOf("\n")) !== -1) {
-      const line = buffer.slice(0, idx).trim();
+      const line = buffer.slice(0, idx);
       buffer = buffer.slice(idx + 1);
-      if (!line || !line.startsWith("data:")) continue;
-      const dataStr = line.slice(5).trim();
-      if (dataStr === "[DONE]") continue;
-      try {
-        const parsed = JSON.parse(dataStr) as {
-          choices?: { delta?: { content?: string }; message?: { content?: string } }[];
-        };
-        const delta =
-          parsed.choices?.[0]?.delta?.content ??
-          parsed.choices?.[0]?.message?.content ??
-          "";
-        if (delta) {
-          fullContent += delta;
-          onChunk?.(delta, fullContent.length);
-        }
-      } catch {
-        // Ignore partial or non-JSON keepalive frames
-      }
+      processLine(line);
     }
+  }
+
+  if (buffer.trim()) {
+    processLine(buffer);
   }
 
   return fullContent.trim();
@@ -250,11 +262,16 @@ async function singleRequest(
   if (options.json) {
     payload.response_format = { type: "json_object" };
   }
+  if (
+    process.env.LLM_ENABLE_THINKING?.trim().toLowerCase() !== "true" &&
+    /deepseek/i.test(provider.model)
+  ) {
+    payload.thinking = { type: "disabled" };
+  }
 
   const endpoint = `${provider.baseUrl}/chat/completions`;
-
-  try {
-    let response = await fetch(endpoint, {
+  const sendPost = () =>
+    fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -265,32 +282,25 @@ async function singleRequest(
       cache: "no-store",
     });
 
-    // Some OpenAI-compatible gateways don't support response_format
-    if (!response.ok && options.json) {
+  try {
+    let response = await sendPost();
+
+    // Compatibility fallback for gateways that reject response_format or thinking
+    if (!response.ok && response.status === 400 && (payload.response_format || payload.thinking)) {
       const body = await response.text();
-      if (/response_format|json_object/i.test(body)) {
+      let stripped = false;
+      if (payload.response_format && /response_format|json_object/i.test(body)) {
         delete payload.response_format;
-        response = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${provider.apiKey}`,
-          },
-          body: JSON.stringify(payload),
-          signal: controller.signal,
-          cache: "no-store",
-        });
+        stripped = true;
+      }
+      if (payload.thinking && /thinking/i.test(body)) {
+        delete payload.thinking;
+        stripped = true;
+      }
+      if (stripped) {
+        response = await sendPost();
       } else {
-        const retryable = [429, 500, 502, 503, 504].includes(response.status);
-        const msg = `HTTP ${response.status}: ${body.slice(0, 180)}`;
-        if (retryable) {
-          throw new RetryableHttpError(
-            response.status,
-            msg,
-            parseRetryAfter(response.headers.get("retry-after")),
-          );
-        }
-        throw new Error(msg);
+        throw new Error(`HTTP ${response.status}: ${body.slice(0, 180)}`);
       }
     }
 
