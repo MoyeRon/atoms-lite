@@ -54,7 +54,7 @@ export function buildDevPrompt(
    - 每次用户修改数据后保存：if (window.ATOMS_DB) window.ATOMS_DB.save(state);
    - 监听跨窗口/服务端异步同步：window.addEventListener("atoms-db-synced", (e) => { if (e.detail) { state = e.detail; render(); } });
    - 提供一个“重置示例”按钮调用 window.ATOMS_DB.reset(DEFAULT_STATE)。
-6. 控制代码精简可靠：总长度约 9KB–20KB，务必确保 </script> 和 </html> 完整闭合，所有 DOM 文本渲染使用 textContent 避免 XSS/引号转义语法错。`;
+6. 控制代码精简可靠、无冗余注释与无效样板，务必确保 </script>、</body> 和 </html> 完整闭合，所有 DOM 文本渲染使用 textContent 避免 XSS/引号转义语法错。`;
 
   const user = JSON.stringify({
     rawIdea: idea,

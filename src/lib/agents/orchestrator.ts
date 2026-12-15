@@ -173,7 +173,7 @@ export async function* runRacePipeline(
           { role: "system", content: PM_SYSTEM_PROMPT },
           { role: "user", content: idea },
         ],
-        { json: true, maxTokens: 1200, timeoutMs: 25_000, temperature: 0.5, signal },
+        { json: true, maxTokens: 4096, timeoutMs: 35_000, temperature: 0.5, signal },
       );
       prd = parsePrdJson(res.content, fallbackPrd);
       if (res.mode === "backup") {
@@ -288,6 +288,9 @@ export async function* runRacePipeline(
     if (mode !== "fallback") {
       try {
         const prompt = buildDevPrompt(track, prd, idea);
+        const envMax = Number(process.env.LLM_MAX_TOKENS);
+        const devMaxTokens =
+          Number.isFinite(envMax) && envMax >= 256 ? Math.floor(envMax) : 262_144;
         let lastEmitAt = 0;
         const res = await complete(
           [
@@ -295,8 +298,8 @@ export async function* runRacePipeline(
             { role: "user", content: prompt.user },
           ],
           {
-            maxTokens: 7600,
-            timeoutMs: 92_000,
+            maxTokens: devMaxTokens,
+            timeoutMs: 150_000,
             temperature: track === "A" ? 0.5 : 0.72,
             signal,
             onChunk: (_delta, totalChars) => {

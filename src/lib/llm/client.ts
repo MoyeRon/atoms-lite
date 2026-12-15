@@ -45,8 +45,16 @@ interface ProviderConfig {
 
 const DEFAULT_BASE_URL = "https://api.deepseek.com/v1";
 const DEFAULT_MODEL = "deepseek-chat";
+const DEFAULT_MAX_TOKENS = 65_536;
 const MAX_CONCURRENT = 2;
 const MAX_RETRIES = 3;
+
+function parseEnvMaxTokens(): number | undefined {
+  const raw = process.env.LLM_MAX_TOKENS?.trim();
+  if (!raw) return undefined;
+  const num = Number(raw);
+  return Number.isFinite(num) && num >= 256 ? Math.floor(num) : undefined;
+}
 
 // Layer 1: In-process semaphore limiting concurrent upstream calls to 2
 class Semaphore {
@@ -245,18 +253,19 @@ async function singleRequest(
   messages: LlmMessage[],
   options: CompleteOptions,
 ): Promise<string> {
-  const timeoutMs = options.timeoutMs ?? 80_000;
+  const timeoutMs = options.timeoutMs ?? 120_000;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new Error("Upstream timeout")), timeoutMs);
   const onParentAbort = () => controller.abort(options.signal?.reason);
   options.signal?.addEventListener("abort", onParentAbort, { once: true });
 
   const useStream = Boolean(options.onChunk);
+  const resolvedMaxTokens = options.maxTokens ?? parseEnvMaxTokens() ?? DEFAULT_MAX_TOKENS;
   const payload: Record<string, unknown> = {
     model: provider.model,
     messages,
     temperature: options.temperature ?? 0.65,
-    max_tokens: options.maxTokens ?? 5500,
+    max_tokens: resolvedMaxTokens,
     stream: useStream,
   };
   if (options.json) {
@@ -285,19 +294,33 @@ async function singleRequest(
   try {
     let response = await sendPost();
 
-    // Compatibility fallback for gateways that reject response_format or thinking
-    if (!response.ok && response.status === 400 && (payload.response_format || payload.thinking)) {
+    // Compatibility fallback for gateways that reject response_format, thinking, or high max_tokens
+    if (
+      !response.ok &&
+      response.status === 400 &&
+      (payload.response_format || payload.thinking || payload.max_tokens !== undefined)
+    ) {
       const body = await response.text();
-      let stripped = false;
+      let adjusted = false;
       if (payload.response_format && /response_format|json_object/i.test(body)) {
         delete payload.response_format;
-        stripped = true;
+        adjusted = true;
       }
       if (payload.thinking && /thinking/i.test(body)) {
         delete payload.thinking;
-        stripped = true;
+        adjusted = true;
       }
-      if (stripped) {
+      if (payload.max_tokens !== undefined && /max_tokens/i.test(body)) {
+        const rangeMatch = body.match(/\[\s*\d+\s*,\s*(\d+)\s*\]/);
+        const cap = rangeMatch ? Number(rangeMatch[1]) : NaN;
+        if (Number.isFinite(cap) && cap >= 1024 && cap < Number(payload.max_tokens)) {
+          payload.max_tokens = cap;
+        } else {
+          delete payload.max_tokens;
+        }
+        adjusted = true;
+      }
+      if (adjusted) {
         response = await sendPost();
       } else {
         throw new Error(`HTTP ${response.status}: ${body.slice(0, 180)}`);

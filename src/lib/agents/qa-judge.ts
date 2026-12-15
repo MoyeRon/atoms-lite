@@ -162,7 +162,7 @@ function scoreTrackDeterministically(
   if (/@media\s*\(/i.test(html)) fitAndCraft += 3;
   if (/<svg[\s>]/i.test(html)) fitAndCraft += 3;
   if (/transition|transform|box-shadow|backdrop-filter/i.test(html)) fitAndCraft += 3;
-  if (qa.htmlBytes >= 5500 && qa.htmlBytes <= 32000) fitAndCraft += 2;
+  if (qa.htmlBytes >= 5500 && qa.htmlBytes <= 100000) fitAndCraft += 2;
   if (artifact.track === "B" && /modal|drawer|chart|kpi|card/i.test(html)) {
     fitAndCraft += 1;
   }
@@ -292,7 +292,7 @@ export async function evaluateRace(
           }),
         },
       ],
-      { json: true, maxTokens: 900, timeoutMs: 18_000, temperature: 0.3, signal },
+      { json: true, maxTokens: 2048, timeoutMs: 25_000, temperature: 0.3, signal },
     );
 
     const cleaned = res.content
