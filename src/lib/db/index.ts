@@ -14,16 +14,11 @@ async function initDriver(): Promise<DbDriver> {
   await driver.init();
   globalThis.__atomsSqlitePath = driver.getDbPath();
 
-  // Seed 4 showcase presets if they don't exist yet
-  const existing = await driver.listProjects();
-  const existingIds = new Set(existing.map((p) => p.id));
-
+  // Seed / refresh the 4 showcase presets without touching user-created projects or app_states
   const { buildPresetProjects } = await import("@/lib/templates/presets");
   const presets = buildPresetProjects();
   for (const preset of presets) {
-    if (!existingIds.has(preset.id)) {
-      await driver.insertProject(preset);
-    }
+    await driver.insertProject(preset);
   }
 
   return driver;
