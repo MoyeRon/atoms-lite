@@ -2,14 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  RotateCcw,
-  Square,
-  Timer,
-} from "lucide-react";
+import { ArrowLeft, RotateCcw, Square, Timer } from "lucide-react";
 import { StudioHeader } from "@/components/header";
-import { AgentTimeline, type TrackLiveProgress } from "@/components/agent-timeline";
+import {
+  AgentTimeline,
+  type TrackLiveProgress,
+} from "@/components/agent-timeline";
 import { JudgeScorecardBanner } from "@/components/judge-scorecard";
 import { PreviewStage } from "@/components/preview-stage";
 import type {
@@ -109,8 +107,16 @@ export function WorkspaceClient({
         } else if (ev.stage === "race") {
           setRaceStage(ev.status === "start" ? "running" : "done");
           if (ev.status === "start") {
-            setTrackAProgress((p) => ({ ...p, status: "running", phase: "起跑中…" }));
-            setTrackBProgress((p) => ({ ...p, status: "running", phase: "起跑中…" }));
+            setTrackAProgress((p) => ({
+              ...p,
+              status: "running",
+              phase: "起跑中…",
+            }));
+            setTrackBProgress((p) => ({
+              ...p,
+              status: "running",
+              phase: "起跑中…",
+            }));
           }
         } else if (ev.stage === "judge") {
           setJudgeStage(ev.status === "start" ? "running" : "done");
@@ -298,26 +304,29 @@ export function WorkspaceClient({
   const modePill =
     runtimeMode === "live"
       ? {
-          cls: "border-mint/35 bg-mint/10 text-mint",
+          cls: "border-ok/35 text-ok",
+          bg: "var(--ok-soft)",
           label: "LIVE 实时大模型",
         }
       : runtimeMode === "backup"
         ? {
-            cls: "border-amberSignal/35 bg-amberSignal/10 text-amberSignal",
+            cls: "border-warn/35 text-warn",
+            bg: "var(--warn-soft)",
             label: "BACKUP 备用通道",
           }
         : {
-            cls: "border-skyDemo/35 bg-skyDemo/10 text-skyDemo",
+            cls: "border-demo/35 text-demo",
+            bg: "var(--demo-soft)",
             label: "DEMO 降级兜底",
           };
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <StudioHeader
         rightSlot={
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-borderSubtle bg-surface px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-lineStrong"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             返回广场
@@ -326,20 +335,21 @@ export function WorkspaceClient({
       />
 
       {/* Telemetry Top Strip */}
-      <div className="border-b border-borderSubtle bg-surface/75 px-4 py-2.5 sm:px-6">
+      <div className="border-b border-line bg-surface/85 px-4 py-2.5 sm:px-6">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate font-display text-base font-bold text-white sm:text-lg">
+              <h1 className="truncate font-display text-base font-bold text-ink sm:text-lg">
                 {title}
               </h1>
               <span
                 title={modeReason || "当前生成运行通道"}
+                style={{ backgroundColor: modePill.bg }}
                 className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${modePill.cls}`}
               >
                 {modePill.label}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-borderSubtle bg-canvas px-2 py-0.5 font-mono text-[11px] text-slate-400">
+              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-elevated px-2 py-0.5 font-mono text-[11px] text-muted">
                 <Timer className="h-3 w-3" />
                 {status === "running"
                   ? `${(elapsedMs / 1000).toFixed(1)}s`
@@ -350,7 +360,7 @@ export function WorkspaceClient({
                       : "已中止"}
               </span>
             </div>
-            <p className="mt-0.5 truncate text-xs text-slate-400">
+            <p className="mt-0.5 truncate text-xs text-muted">
               原始想法：{initialProject.idea}
             </p>
           </div>
@@ -360,7 +370,8 @@ export function WorkspaceClient({
               <button
                 type="button"
                 onClick={handleCancel}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25"
+                style={{ backgroundColor: "var(--danger-soft)" }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 px-3 py-1.5 text-xs font-semibold text-danger hover:opacity-90"
               >
                 <Square className="h-3 w-3 fill-current" />
                 停止生成
@@ -369,7 +380,7 @@ export function WorkspaceClient({
               <button
                 type="button"
                 onClick={() => void startRace(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amberSignal/40 bg-amberSignal/15 px-3 py-1.5 text-xs font-semibold text-amberSignal hover:bg-amberSignal/25"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-btnBg px-3 py-1.5 text-xs font-semibold text-btnInk hover:opacity-90"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 重新赛马
@@ -381,7 +392,10 @@ export function WorkspaceClient({
 
       {errorBanner && (
         <div className="mx-auto mt-3 w-full max-w-[1440px] px-4 sm:px-6">
-          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+          <div
+            style={{ backgroundColor: "var(--danger-soft)" }}
+            className="rounded-xl border border-danger/40 px-4 py-2.5 text-xs text-danger"
+          >
             {errorBanner}
           </div>
         </div>

@@ -3,7 +3,8 @@ import path from "node:path";
 import type { ProjectRecord } from "@/lib/types";
 
 export interface DbDriver {
-  readonly name: "sqlite" | "postgresql";
+  readonly name: "sqlite";
+  getDbPath(): string;
   init(): Promise<void>;
   listProjects(): Promise<ProjectRecord[]>;
   getProject(id: string): Promise<ProjectRecord | null>;
@@ -45,6 +46,10 @@ export class SqliteDbDriver implements DbDriver {
       dbPath ||
       process.env.SQLITE_PATH?.trim() ||
       path.join(process.cwd(), "data", "atoms-lite.db");
+  }
+
+  getDbPath(): string {
+    return this.dbPath;
   }
 
   async init(): Promise<void> {
@@ -152,7 +157,9 @@ export class SqliteDbDriver implements DbDriver {
       .get(projectId, track);
     if (!row) return null;
     const normalized = { ...row };
-    return typeof normalized.state_json === "string" ? normalized.state_json : null;
+    return typeof normalized.state_json === "string"
+      ? normalized.state_json
+      : null;
   }
 
   async saveAppState(

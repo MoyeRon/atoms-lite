@@ -45,13 +45,13 @@ interface AgentTimelineProps {
 
 function StageDot({ state }: { state: "pending" | "running" | "done" }) {
   if (state === "done") {
-    return <CheckCircle2 className="h-4 w-4 shrink-0 text-mint" />;
+    return <CheckCircle2 className="h-4 w-4 shrink-0 text-ok" />;
   }
   if (state === "running") {
-    return <Loader2 className="h-4 w-4 shrink-0 animate-spin text-amberSignal" />;
+    return <Loader2 className="h-4 w-4 shrink-0 animate-spin text-trackB" />;
   }
   return (
-    <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-slate-600 bg-slate-800" />
+    <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-lineStrong/40 bg-elevated" />
   );
 }
 
@@ -77,11 +77,16 @@ function TrackRaceCard({
   const status = artifact?.status === "done" ? "done" : progress.status;
   const bytes = artifact?.bytes ?? progress.bytes;
   const elapsedMs = artifact?.durationMs ?? progress.elapsedMs;
-  const accentBorder = isSelected
+
+  const borderCls = isSelected
     ? track === "A"
-      ? "border-mint/70 bg-mint/5"
-      : "border-amberSignal/70 bg-amberSignal/5"
-    : "border-borderSubtle bg-canvas/70 hover:border-slate-600";
+      ? "border-trackA"
+      : "border-trackB"
+    : "border-line hover:border-lineStrong/60";
+
+  const bgStyle = isSelected
+    ? { backgroundColor: track === "A" ? "var(--track-a-soft)" : "var(--track-b-soft)" }
+    : undefined;
 
   const pct =
     status === "done"
@@ -94,36 +99,48 @@ function TrackRaceCard({
     <button
       type="button"
       onClick={onSelect}
-      className={`w-full rounded-xl border p-3 text-left transition ${accentBorder}`}
+      style={bgStyle}
+      className={`w-full rounded-xl border bg-canvas p-3 text-left transition ${borderCls}`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span
+            style={{
+              backgroundColor:
+                track === "A" ? "var(--track-a-soft)" : "var(--track-b-soft)",
+            }}
             className={
               track === "A"
-                ? "rounded px-1.5 py-0.5 font-mono text-[10px] font-bold bg-mint/15 text-mint"
-                : "rounded px-1.5 py-0.5 font-mono text-[10px] font-bold bg-amberSignal/15 text-amberSignal"
+                ? "rounded px-1.5 py-0.5 font-mono text-[10px] font-bold text-trackA"
+                : "rounded px-1.5 py-0.5 font-mono text-[10px] font-bold text-trackB"
             }
           >
             TRACK {track}
           </span>
-          <span className="text-xs font-semibold text-white">{agentName}</span>
+          <span className="text-xs font-semibold text-ink">{agentName}</span>
         </div>
         <div className="flex items-center gap-1.5">
           {isWinner && (
-            <span className="rounded-full bg-amberSignal/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-amberSignal">
+            <span
+              style={{ backgroundColor: "var(--ok-soft)" }}
+              className="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold text-ok"
+            >
               胜出
             </span>
           )}
           <StageDot
             state={
-              status === "done" ? "done" : status === "running" ? "running" : "pending"
+              status === "done"
+                ? "done"
+                : status === "running"
+                  ? "running"
+                  : "pending"
             }
           />
         </div>
       </div>
 
-      <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+      <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted">
         <span>{styleLabel}</span>
         <span className="font-mono">
           {bytes > 0 ? `${(bytes / 1024).toFixed(1)} KB` : "等待字节"} ·{" "}
@@ -131,17 +148,17 @@ function TrackRaceCard({
         </span>
       </div>
 
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
         <div
           className={`h-full rounded-full transition-all duration-300 ${
-            track === "A" ? "bg-mint" : "bg-amberSignal"
+            track === "A" ? "bg-trackA" : "bg-trackB"
           }`}
           style={{ width: `${pct}%` }}
         />
       </div>
 
       <div className="mt-1.5 flex items-center justify-between text-[11px]">
-        <span className="truncate text-slate-400">
+        <span className="truncate text-muted">
           {status === "done"
             ? artifact?.qa?.passed
               ? "静态 QA 6/6 通过 · 点击预览"
@@ -150,7 +167,7 @@ function TrackRaceCard({
               ? progress.phase
               : "排队起跑"}
         </span>
-        <span className="font-mono text-[10px] uppercase text-slate-500">
+        <span className="font-mono text-[10px] uppercase text-muted">
           {artifact?.mode ?? progress.mode}
         </span>
       </div>
@@ -177,12 +194,12 @@ export function AgentTimeline({
   return (
     <aside className="flex h-full flex-col gap-3 overflow-y-auto pr-1 scrollbar-thin">
       {/* Stage 1: Iris PM */}
-      <section className="rounded-xl border border-borderSubtle bg-surface p-3.5">
+      <section className="rounded-xl border border-line bg-surface p-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <StageDot state={pmStage} />
-            <FileText className="h-3.5 w-3.5 text-skyDemo" />
-            <span className="text-xs font-bold text-white">
+            <FileText className="h-3.5 w-3.5 text-trackA" />
+            <span className="text-xs font-bold text-ink">
               Stage 1 · Iris（产品研究员）
             </span>
           </div>
@@ -190,7 +207,7 @@ export function AgentTimeline({
             <button
               type="button"
               onClick={() => setPrdOpen((v) => !v)}
-              className="text-slate-400 hover:text-white"
+              className="text-muted hover:text-ink"
               aria-label="展开或收起 PRD"
             >
               {prdOpen ? (
@@ -204,23 +221,26 @@ export function AgentTimeline({
 
         {prd ? (
           prdOpen && (
-            <div className="mt-2.5 space-y-2 border-t border-borderSubtle pt-2.5 text-xs">
-              <div className="font-semibold text-slate-100">{prd.title}</div>
-              <p className="text-[11px] leading-relaxed text-slate-400">
+            <div className="mt-2.5 space-y-2 border-t border-line pt-2.5 text-xs">
+              <div className="font-semibold text-ink">{prd.title}</div>
+              <p className="text-[11px] leading-relaxed text-muted">
                 {prd.problem}
               </p>
               <div className="flex flex-wrap gap-1">
                 {prd.coreFeatures.map((f, i) => (
                   <span
                     key={i}
-                    className="rounded border border-borderSubtle bg-canvas px-2 py-0.5 text-[10px] text-slate-300"
+                    className="rounded border border-line bg-elevated px-2 py-0.5 text-[10px] text-ink"
                   >
                     {f.title}
                   </span>
                 ))}
               </div>
-              <div className="rounded-lg border border-skyDemo/20 bg-skyDemo/5 px-2.5 py-1.5 text-[11px] text-sky-200">
-                <span className="inline-flex items-center gap-1 font-semibold">
+              <div
+                style={{ backgroundColor: "var(--track-a-soft)" }}
+                className="rounded-lg border border-trackA/25 px-2.5 py-1.5 text-[11px] text-ink"
+              >
+                <span className="inline-flex items-center gap-1 font-semibold text-trackA">
                   <ArrowRightLeft className="h-3 w-3" />
                   交接简报：
                 </span>
@@ -229,23 +249,23 @@ export function AgentTimeline({
             </div>
           )
         ) : (
-          <div className="mt-2 text-[11px] text-slate-400">
+          <div className="mt-2 text-[11px] text-muted">
             正在解析需求痛点与状态契约…
           </div>
         )}
       </section>
 
       {/* Stage 2: Parallel Race */}
-      <section className="rounded-xl border border-borderSubtle bg-surface p-3.5">
+      <section className="rounded-xl border border-line bg-surface p-3.5">
         <div className="mb-2.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <StageDot state={raceStage} />
-            <Code2 className="h-3.5 w-3.5 text-amberSignal" />
-            <span className="text-xs font-bold text-white">
+            <Code2 className="h-3.5 w-3.5 text-trackB" />
+            <span className="text-xs font-bold text-ink">
               Stage 2 · 双路并发赛马
             </span>
           </div>
-          <span className="font-mono text-[10px] text-slate-400">2-TRACK</span>
+          <span className="font-mono text-[10px] text-muted">2-TRACK</span>
         </div>
 
         <div className="space-y-2.5">
@@ -273,16 +293,16 @@ export function AgentTimeline({
       </section>
 
       {/* Stage 3: Vero QA Judge + Logs */}
-      <section className="flex min-h-[180px] flex-1 flex-col rounded-xl border border-borderSubtle bg-surface p-3.5">
+      <section className="flex min-h-[180px] flex-1 flex-col rounded-xl border border-line bg-surface p-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <StageDot state={judgeStage} />
-            <ShieldCheck className="h-3.5 w-3.5 text-mint" />
-            <span className="text-xs font-bold text-white">
+            <ShieldCheck className="h-3.5 w-3.5 text-ok" />
+            <span className="text-xs font-bold text-ink">
               Stage 3 · Vero 质检与协作日志
             </span>
           </div>
-          <span className="font-mono text-[10px] text-slate-500">
+          <span className="font-mono text-[10px] text-muted">
             {logs.length} 条记录
           </span>
         </div>
@@ -291,25 +311,23 @@ export function AgentTimeline({
           {logs.map((item) => (
             <div
               key={item.id}
-              className="rounded-lg border border-borderSubtle bg-canvas/80 px-2.5 py-2 text-[11px]"
+              className="rounded-lg border border-line bg-canvas px-2.5 py-2 text-[11px]"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-slate-200">
-                  {item.agentName}
-                </span>
-                <span className="font-mono text-[10px] text-slate-500">
+                <span className="font-semibold text-ink">{item.agentName}</span>
+                <span className="font-mono text-[10px] text-muted">
                   {item.stage}
                 </span>
               </div>
               <p
                 className={`mt-1 leading-relaxed ${
                   item.kind === "warn"
-                    ? "flex items-start gap-1 text-amberSignal"
+                    ? "flex items-start gap-1 text-warn"
                     : item.kind === "success"
-                      ? "text-emerald-300"
+                      ? "text-ok"
                       : item.kind === "handoff"
-                        ? "text-sky-300"
-                        : "text-slate-400"
+                        ? "text-trackA"
+                        : "text-muted"
                 }`}
               >
                 {item.kind === "warn" && (

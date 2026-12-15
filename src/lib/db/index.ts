@@ -1,23 +1,18 @@
+import path from "node:path";
 import type { ProjectRecord, ProjectSummary, TrackId } from "@/lib/types";
-import { PostgresDbDriver } from "@/lib/db/pg-driver";
 import { SqliteDbDriver, type DbDriver } from "@/lib/db/sqlite-driver";
 
 declare global {
   // eslint-disable-next-line no-var
   var __atomsDbInitPromise: Promise<DbDriver> | undefined;
   // eslint-disable-next-line no-var
-  var __atomsDbDriverName: "sqlite" | "postgresql" | undefined;
+  var __atomsSqlitePath: string | undefined;
 }
 
 async function initDriver(): Promise<DbDriver> {
-  const pgUrl = process.env.DATABASE_URL?.trim();
-  const usePg = Boolean(pgUrl && /^postgres(ql)?:\/\//i.test(pgUrl));
-  const driver: DbDriver = usePg
-    ? new PostgresDbDriver(pgUrl!)
-    : new SqliteDbDriver();
-
+  const driver = new SqliteDbDriver();
   await driver.init();
-  globalThis.__atomsDbDriverName = driver.name;
+  globalThis.__atomsSqlitePath = driver.getDbPath();
 
   // Seed 4 showcase presets if they don't exist yet
   const existing = await driver.listProjects();
@@ -44,10 +39,16 @@ async function getDb(): Promise<DbDriver> {
   return globalThis.__atomsDbInitPromise;
 }
 
-export function getDbDriverName(): "sqlite" | "postgresql" {
-  if (globalThis.__atomsDbDriverName) return globalThis.__atomsDbDriverName;
-  const pgUrl = process.env.DATABASE_URL?.trim();
-  return pgUrl && /^postgres(ql)?:\/\//i.test(pgUrl) ? "postgresql" : "sqlite";
+export function getDbDriverName(): "sqlite" {
+  return "sqlite";
+}
+
+export function getSqlitePath(): string {
+  return (
+    globalThis.__atomsSqlitePath ||
+    process.env.SQLITE_PATH?.trim() ||
+    path.join(process.cwd(), "data", "atoms-lite.db")
+  );
 }
 
 export function toProjectSummary(p: ProjectRecord): ProjectSummary {
@@ -89,7 +90,9 @@ export async function getProject(id: string): Promise<ProjectRecord | null> {
   return db.getProject(id);
 }
 
-export async function createProject(record: ProjectRecord): Promise<ProjectRecord> {
+export async function createProject(
+  record: ProjectRecord,
+): Promise<ProjectRecord> {
   const db = await getDb();
   await db.insertProject(record);
   return record;

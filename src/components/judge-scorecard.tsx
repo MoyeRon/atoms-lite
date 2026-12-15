@@ -34,24 +34,32 @@ export function JudgeScorecardBanner({
     selectedTrack === "B" ? trackB?.qa : trackA?.qa ?? trackB?.qa;
 
   return (
-    <div className="rounded-xl border border-borderSubtle bg-surface px-4 py-3">
+    <div className="rounded-xl border border-line bg-surface px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amberSignal/15 text-amberSignal">
+          <span
+            style={{ backgroundColor: "var(--track-b-soft)" }}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-trackB"
+          >
             <Trophy className="h-4 w-4" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-bold text-white">
+              <span className="font-bold text-ink">
                 Vero 赛马评审：推荐 Track {judge.winner}
               </span>
               <button
                 type="button"
                 onClick={() => onSelectTrack("A")}
-                className={`rounded px-1.5 py-0.5 font-mono text-[11px] transition ${
+                style={
                   selectedTrack === "A"
-                    ? "bg-mint/20 text-mint ring-1 ring-mint/50"
-                    : "bg-elevated text-slate-300 hover:text-white"
+                    ? { backgroundColor: "var(--track-a-soft)" }
+                    : undefined
+                }
+                className={`rounded px-2 py-0.5 font-mono text-[11px] font-semibold transition ${
+                  selectedTrack === "A"
+                    ? "text-trackA ring-1 ring-trackA/50"
+                    : "bg-elevated text-muted hover:text-ink"
                 }`}
               >
                 Track A: {judge.trackA.total}分
@@ -59,25 +67,28 @@ export function JudgeScorecardBanner({
               <button
                 type="button"
                 onClick={() => onSelectTrack("B")}
-                className={`rounded px-1.5 py-0.5 font-mono text-[11px] transition ${
+                style={
                   selectedTrack === "B"
-                    ? "bg-amberSignal/20 text-amberSignal ring-1 ring-amberSignal/50"
-                    : "bg-elevated text-slate-300 hover:text-white"
+                    ? { backgroundColor: "var(--track-b-soft)" }
+                    : undefined
+                }
+                className={`rounded px-2 py-0.5 font-mono text-[11px] font-semibold transition ${
+                  selectedTrack === "B"
+                    ? "text-trackB ring-1 ring-trackB/50"
+                    : "bg-elevated text-muted hover:text-ink"
                 }`}
               >
                 Track B: {judge.trackB.total}分
               </button>
             </div>
-            <p className="mt-0.5 truncate text-xs text-slate-400">
-              {judge.verdict}
-            </p>
+            <p className="mt-0.5 truncate text-xs text-muted">{judge.verdict}</p>
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="inline-flex items-center gap-1 rounded-lg border border-borderSubtle bg-canvas px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+          className="inline-flex items-center gap-1 rounded-lg border border-line bg-elevated px-2.5 py-1 text-xs font-medium text-ink hover:border-lineStrong"
         >
           {expanded ? "收起评分细则" : "查看 4 维评分 & QA"}
           {expanded ? (
@@ -89,9 +100,9 @@ export function JudgeScorecardBanner({
       </div>
 
       {expanded && (
-        <div className="mt-3 grid gap-4 border-t border-borderSubtle pt-3 md:grid-cols-2">
+        <div className="mt-3 grid gap-4 border-t border-line pt-3 md:grid-cols-2">
           <div className="space-y-2">
-            <div className="text-[11px] font-semibold text-slate-300">
+            <div className="text-[11px] font-semibold text-ink">
               四维对比打分（每项满分 25）
             </div>
             {DIMS.map((d) => {
@@ -99,22 +110,22 @@ export function JudgeScorecardBanner({
               const b = judge.trackB[d.key];
               return (
                 <div key={d.key} className="space-y-1 text-[11px]">
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-muted">
                     <span>{d.label}</span>
                     <span className="font-mono">
                       A {a} / B {b}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-elevated">
                       <div
-                        className="h-full bg-mint"
+                        className="h-full bg-trackA"
                         style={{ width: `${(a / 25) * 100}%` }}
                       />
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-elevated">
                       <div
-                        className="h-full bg-amberSignal"
+                        className="h-full bg-trackB"
                         style={{ width: `${(b / 25) * 100}%` }}
                       />
                     </div>
@@ -125,7 +136,7 @@ export function JudgeScorecardBanner({
           </div>
 
           <div className="space-y-2">
-            <div className="text-[11px] font-semibold text-slate-300">
+            <div className="text-[11px] font-semibold text-ink">
               Track {selectedTrack} 静态 QA 质检清单
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -133,18 +144,23 @@ export function JudgeScorecardBanner({
                 <div
                   key={c.id}
                   title={c.detail}
+                  style={{
+                    backgroundColor: c.passed
+                      ? "var(--ok-soft)"
+                      : "var(--danger-soft)",
+                  }}
                   className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] ${
                     c.passed
-                      ? "border-mint/25 bg-mint/5 text-emerald-200"
-                      : "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                      ? "border-ok/30 text-ok"
+                      : "border-danger/30 text-danger"
                   }`}
                 >
                   {c.passed ? (
-                    <Check className="h-3 w-3 shrink-0 text-mint" />
+                    <Check className="h-3 w-3 shrink-0" />
                   ) : (
-                    <X className="h-3 w-3 shrink-0 text-rose-400" />
+                    <X className="h-3 w-3 shrink-0" />
                   )}
-                  <span className="truncate">{c.label}</span>
+                  <span className="truncate font-medium">{c.label}</span>
                 </div>
               ))}
             </div>

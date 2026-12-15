@@ -14,16 +14,16 @@ export default async function WorkspacePage({
 
   if (!project) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas px-4 text-center">
-        <h1 className="font-display text-2xl font-bold text-white">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas px-4 text-center text-ink">
+        <h1 className="font-display text-2xl font-bold">
           未找到该赛马项目
         </h1>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-muted">
           该项目可能已被删除或链接有误。
         </p>
         <Link
           href="/"
-          className="rounded-xl bg-amberSignal px-4 py-2 text-sm font-bold text-canvas"
+          className="rounded-xl bg-btnBg px-4 py-2 text-sm font-semibold text-btnInk"
         >
           返回 Atoms Lite 首页
         </Link>
