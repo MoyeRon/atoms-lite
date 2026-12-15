@@ -1,0 +1,172 @@
+import fs from "node:fs";
+import path from "node:path";
+import type { ProjectRecord } from "@/lib/types";
+
+export interface DbDriver {
+  readonly name: "sqlite" | "postgresql";
+  init(): Promise<void>;
+  listProjects(): Promise<ProjectRecord[]>;
+  getProject(id: string): Promise<ProjectRecord | null>;
+  insertProject(record: ProjectRecord): Promise<void>;
+  updateProject(record: ProjectRecord): Promise<void>;
+  deleteProject(id: string): Promise<boolean>;
+  getAppState(projectId: string, track: string): Promise<string | null>;
+  saveAppState(projectId: string, track: string, stateJson: string): Promise<void>;
+}
+
+interface SqliteStatement {
+  run(...params: unknown[]): { changes: number };
+  get(...params: unknown[]): Record<string, unknown> | undefined;
+  all(...params: unknown[]): Record<string, unknown>[];
+}
+
+interface SqliteDatabase {
+  exec(sql: string): void;
+  prepare(sql: string): SqliteStatement;
+}
+
+function rowToProject(rawRow: Record<string, unknown>): ProjectRecord | null {
+  const row = { ...rawRow };
+  if (typeof row.data_json !== "string") return null;
+  try {
+    return JSON.parse(row.data_json) as ProjectRecord;
+  } catch {
+    return null;
+  }
+}
+
+export class SqliteDbDriver implements DbDriver {
+  readonly name = "sqlite" as const;
+  private db: SqliteDatabase | null = null;
+  private readonly dbPath: string;
+
+  constructor(dbPath?: string) {
+    this.dbPath =
+      dbPath ||
+      process.env.SQLITE_PATH?.trim() ||
+      path.join(process.cwd(), "data", "atoms-lite.db");
+  }
+
+  async init(): Promise<void> {
+    if (this.db) return;
+    const dir = path.dirname(this.dbPath);
+    fs.mkdirSync(dir, { recursive: true });
+
+    const sqliteMod = (await import(
+      /* webpackIgnore: true */ "node:sqlite"
+    )) as { DatabaseSync: new (filename: string) => SqliteDatabase };
+
+    const db = new sqliteMod.DatabaseSync(this.dbPath);
+    db.exec(`
+      PRAGMA journal_mode = WAL;
+      PRAGMA synchronous = NORMAL;
+
+      CREATE TABLE IF NOT EXISTS projects (
+        id TEXT PRIMARY KEY,
+        is_preset INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        data_json TEXT NOT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_projects_sort
+        ON projects (is_preset ASC, created_at DESC);
+
+      CREATE TABLE IF NOT EXISTS app_states (
+        project_id TEXT NOT NULL,
+        track TEXT NOT NULL,
+        state_json TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (project_id, track)
+      );
+    `);
+
+    this.db = db;
+  }
+
+  private getDb(): SqliteDatabase {
+    if (!this.db) throw new Error("SQLite driver not initialized");
+    return this.db;
+  }
+
+  async listProjects(): Promise<ProjectRecord[]> {
+    const rows = this.getDb()
+      .prepare(
+        "SELECT data_json FROM projects ORDER BY is_preset ASC, created_at DESC",
+      )
+      .all();
+    const out: ProjectRecord[] = [];
+    for (const r of rows) {
+      const p = rowToProject(r);
+      if (p) out.push(p);
+    }
+    return out;
+  }
+
+  async getProject(id: string): Promise<ProjectRecord | null> {
+    const row = this.getDb()
+      .prepare("SELECT data_json FROM projects WHERE id = ?")
+      .get(id);
+    return row ? rowToProject(row) : null;
+  }
+
+  async insertProject(record: ProjectRecord): Promise<void> {
+    this.getDb()
+      .prepare(
+        "INSERT OR REPLACE INTO projects (id, is_preset, created_at, updated_at, data_json) VALUES (?, ?, ?, ?, ?)",
+      )
+      .run(
+        record.id,
+        record.isPreset ? 1 : 0,
+        record.createdAt,
+        record.updatedAt,
+        JSON.stringify(record),
+      );
+  }
+
+  async updateProject(record: ProjectRecord): Promise<void> {
+    this.getDb()
+      .prepare(
+        "UPDATE projects SET is_preset = ?, updated_at = ?, data_json = ? WHERE id = ?",
+      )
+      .run(
+        record.isPreset ? 1 : 0,
+        record.updatedAt,
+        JSON.stringify(record),
+        record.id,
+      );
+  }
+
+  async deleteProject(id: string): Promise<boolean> {
+    const db = this.getDb();
+    const res = db.prepare("DELETE FROM projects WHERE id = ?").run(id);
+    db.prepare("DELETE FROM app_states WHERE project_id = ?").run(id);
+    return res.changes > 0;
+  }
+
+  async getAppState(projectId: string, track: string): Promise<string | null> {
+    const row = this.getDb()
+      .prepare(
+        "SELECT state_json FROM app_states WHERE project_id = ? AND track = ?",
+      )
+      .get(projectId, track);
+    if (!row) return null;
+    const normalized = { ...row };
+    return typeof normalized.state_json === "string" ? normalized.state_json : null;
+  }
+
+  async saveAppState(
+    projectId: string,
+    track: string,
+    stateJson: string,
+  ): Promise<void> {
+    this.getDb()
+      .prepare(
+        `INSERT INTO app_states (project_id, track, state_json, updated_at)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(project_id, track)
+         DO UPDATE SET state_json = excluded.state_json, updated_at = excluded.updated_at`,
+      )
+      .run(projectId, track, stateJson, Date.now());
+  }
+}
