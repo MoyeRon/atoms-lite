@@ -21,7 +21,7 @@ export function classifyIdea(idea: string): AppCategory {
     return "portfolio";
   }
   if (
-    /(领养|宠物|猫|狗|平台|商城|市集|广场|目录|社区|租房|民宿|二手|预约|课程|图鉴|书单|菜谱|directory|marketplace)/i.test(
+    /(咖啡|探店|手冲|拿铁|cafe|coffee|领养|宠物|猫|狗|平台|商城|市集|广场|目录|社区|租房|民宿|二手|预约|课程|图鉴|书单|菜谱|directory|marketplace)/i.test(
       lower,
     )
   ) {
@@ -44,6 +44,9 @@ function inferTitle(idea: string, category: AppCategory): string {
     case "kanban":
       return "FlowDeck 敏捷项目看板";
     case "directory":
+      if (/咖啡|探店|手冲|拿铁|cafe|coffee/i.test(idea)) {
+        return "BeanMap · 独立咖啡探店志";
+      }
       return /宠物|猫|狗|领养/.test(idea) ? "毛孩驿站 · 宠物领养平台" : "精选资源广场";
     case "calculator":
       return /房贷|月供/.test(idea) ? "房贷智算 · 月供对比器" : "智能方案计算器";
@@ -591,7 +594,27 @@ function renderKanbanTrackB(prd: PrdSpec): string {
  * 2. DIRECTORY: Track A (Light Sidebar + Compact Rows) vs Track B (Dark Card Gallery + Modal)
  * ========================================================================== */
 function directorySeed(idea: string, prd: PrdSpec) {
-  const isPet = /宠物|猫|狗|领养|毛孩/.test(idea + prd.title);
+  const combined = idea + prd.title;
+  const isCafe = /咖啡|探店|手冲|拿铁|cafe|coffee/i.test(combined);
+  const isPet = !isCafe && /宠物|猫|狗|领养|毛孩/.test(combined);
+
+  if (isCafe) {
+    return {
+      isPet: false,
+      tags: ["全部", "手冲特调", "安静办公", "社区老店"],
+      formHeading: "推荐新店到探店榜",
+      namePh: "咖啡馆名称与招牌豆（如：木白烘焙所 · 埃塞水洗）",
+      cityPh: "所在商圈与街道（如：上海 · 永康路）",
+      descPh: "风味特点、插座/WiFi 体验或打卡建议…",
+      items: [
+        { id: "d1", name: "木白烘焙所 · 埃塞瑰夏手冲", tag: "手冲特调", city: "上海 · 永康路", age: "评分 4.9 · 自家烘焙", desc: "明亮柑橘与茉莉花香，吧台可近距离交流冲煮参数，出品极稳。", badge: "手冲必去" },
+        { id: "d2", name: "QuietDesk · 极简阅读咖啡馆", tag: "安静办公", city: "杭州 · 天目里", age: "评分 4.8 · 全席插座", desc: "双层挑高自然采光，长桌配备独立电源与低噪背景音，适合深度 coding。", badge: "办公友好" },
+        { id: "d3", name: "南巷窗口 · 十年社区意式馆", tag: "社区老店", city: "成都 · 玉林", age: "评分 4.9 · 口碑老店", desc: "招牌 Dirty 油脂厚实丝滑，邻里氛围轻松，周末常有客座豆拼配。", badge: "社区宝藏" },
+        { id: "d4", name: "Citrus Lab · 创意气泡冰萃", tag: "手冲特调", city: "北京 · 五道营", age: "评分 4.7 · 季节限定", desc: "冷萃搭配西柚迷迭香与海盐奶盖，胡同露台视角开阔。", badge: "季节限定" },
+      ],
+    };
+  }
+
   return {
     isPet,
     tags: isPet ? ["全部", "猫咪", "狗狗"] : ["全部", "热门", "高口碑", "入门"],

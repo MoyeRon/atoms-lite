@@ -14,12 +14,10 @@ async function initDriver(): Promise<DbDriver> {
   await driver.init();
   globalThis.__atomsSqlitePath = driver.getDbPath();
 
-  // Seed / refresh the 4 showcase presets without touching user-created projects or app_states
+  // Seed / refresh the 4 showcase presets and purge obsolete preset rows without touching user-created projects
   const { buildPresetProjects } = await import("@/lib/templates/presets");
   const presets = buildPresetProjects();
-  for (const preset of presets) {
-    await driver.insertProject(preset);
-  }
+  await driver.syncPresets(presets);
 
   return driver;
 }

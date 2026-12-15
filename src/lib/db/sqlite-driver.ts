@@ -11,6 +11,7 @@ export interface DbDriver {
   insertProject(record: ProjectRecord): Promise<void>;
   updateProject(record: ProjectRecord): Promise<void>;
   deleteProject(id: string): Promise<boolean>;
+  syncPresets(presets: ProjectRecord[]): Promise<void>;
   getAppState(projectId: string, track: string): Promise<string | null>;
   saveAppState(projectId: string, track: string, stateJson: string): Promise<void>;
   countDailyLlmRuns(dayKey: string): Promise<number>;
@@ -165,6 +166,26 @@ export class SqliteDbDriver implements DbDriver {
     const res = db.prepare("DELETE FROM projects WHERE id = ?").run(id);
     db.prepare("DELETE FROM app_states WHERE project_id = ?").run(id);
     return res.changes > 0;
+  }
+
+  async syncPresets(presets: ProjectRecord[]): Promise<void> {
+    const db = this.getDb();
+    const activeIds = new Set(presets.map((p) => p.id));
+    const existingRows = db
+      .prepare("SELECT id FROM projects WHERE is_preset = 1")
+      .all();
+
+    for (const rawRow of existingRows) {
+      const row = { ...rawRow };
+      if (typeof row.id === "string" && !activeIds.has(row.id)) {
+        db.prepare("DELETE FROM projects WHERE id = ?").run(row.id);
+        db.prepare("DELETE FROM app_states WHERE project_id = ?").run(row.id);
+      }
+    }
+
+    for (const preset of presets) {
+      await this.insertProject(preset);
+    }
   }
 
   async getAppState(projectId: string, track: string): Promise<string | null> {

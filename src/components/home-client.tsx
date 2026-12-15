@@ -17,8 +17,8 @@ import type { AppCategory, ProjectSummary, RuntimeMode } from "@/lib/types";
 
 const STARTER_PROMPTS = [
   {
-    label: "宠物领养平台",
-    idea: "帮我做个宠物领养平台，支持按品种筛选、收藏心仪宠物并提交领养申请",
+    label: "独立咖啡探店志",
+    idea: "做一个城市独立咖啡馆探店指南，支持按风味标签筛选、收藏心仪店铺并推荐新店",
   },
   {
     label: "敏捷项目看板",
@@ -229,7 +229,7 @@ export function HomeClient({
                   void handleStart();
                 }
               }}
-              placeholder="输入你的应用想法，例如：帮我做个宠物领养平台，支持品种筛选、收藏与在线提交领养申请…"
+              placeholder="输入你的应用想法，例如：做一个城市独立咖啡馆探店指南，支持风味筛选、收藏与推荐新店…"
               className="w-full resize-none rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-lineStrong focus:outline-none sm:text-base"
             />
 

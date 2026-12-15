@@ -11,9 +11,9 @@ interface PresetSeedDef {
 
 const PRESET_DEFS: PresetSeedDef[] = [
   {
-    id: "preset-pet-adoption",
-    idea: "帮我做个宠物领养平台，支持按品种筛选、收藏心仪宠物并提交领养申请",
-    titleOverride: "毛孩驿站 · 宠物领养平台",
+    id: "preset-coffee-guide",
+    idea: "做一个城市独立咖啡馆探店指南，支持按风味标签筛选、收藏心仪店铺并推荐新店",
+    titleOverride: "BeanMap · 独立咖啡探店志",
     offsetMs: 4000,
   },
   {
