@@ -121,11 +121,15 @@ function isAbortError(err: unknown): boolean {
 export async function* runRacePipeline(
   initialProject: ProjectRecord,
   signal?: AbortSignal,
+  options?: { forceFallbackReason?: string },
 ): AsyncGenerator<SseEvent> {
   const projectId = initialProject.id;
   const idea = initialProject.idea;
   const logs: AgentLogEntry[] = [];
-  let runtimeMode: RuntimeMode = getLlmRuntimeInfo().configured ? "live" : "fallback";
+  let runtimeMode: RuntimeMode =
+    options?.forceFallbackReason || !getLlmRuntimeInfo().configured
+      ? "fallback"
+      : "live";
 
   const pushLog = (entry: AgentLogEntry): SseEvent => {
     logs.push(entry);
@@ -137,9 +141,10 @@ export async function* runRacePipeline(
     type: "mode",
     mode: runtimeMode,
     reason:
-      runtimeMode === "live"
+      options?.forceFallbackReason ||
+      (runtimeMode === "live"
         ? "已启用 DeepSeek 实时生成通道"
-        : "未配置 API Key 或处于演示模式，启用高保真交互模板兜底",
+        : "未配置 API Key 或处于演示模式，启用高保真交互模板兜底"),
   };
 
   // =========================================================================
@@ -149,6 +154,14 @@ export async function* runRacePipeline(
   yield pushLog(
     makeLog("pm", "Iris · 产品研究员", "需求拆解", `收到想法「${idea}」，正在拆解用户痛点、状态模型与双路赛马简报…`),
   );
+
+  if (options?.forceFallbackReason) {
+    yield pushLog(
+      makeLog("pm", "Iris · 产品研究员", "配额熔断", options.forceFallbackReason, {
+        kind: "warn",
+      }),
+    );
+  }
 
   const fallbackPrd = buildFallbackPrd(idea);
   let prd: PrdSpec = fallbackPrd;

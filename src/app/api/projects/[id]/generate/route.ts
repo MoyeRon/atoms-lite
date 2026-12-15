@@ -1,8 +1,17 @@
-import { getProject, updateProject } from "@/lib/db";
+import {
+  findRecentCompletedByIdea,
+  getProject,
+  updateProject,
+} from "@/lib/db";
 import { runRacePipeline } from "@/lib/agents/orchestrator";
+import { getLlmRuntimeInfo } from "@/lib/llm/client";
+import { checkAndConsumeLlmQuota, extractClientIp } from "@/lib/llm/quota";
+import type { AgentLogEntry } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const DEDUP_WINDOW_MS = 30 * 60 * 1000;
 
 export async function POST(
   req: Request,
@@ -37,6 +46,75 @@ export async function POST(
     });
   }
 
+  // Same-idea dedup cache: reuse recent completed output without spending LLM tokens
+  if (!rerun) {
+    const cached = await findRecentCompletedByIdea(
+      project.idea,
+      project.id,
+      DEDUP_WINDOW_MS,
+    );
+    if (cached && cached.trackA && cached.trackB && cached.judge && cached.prd) {
+      const cacheLog: AgentLogEntry = {
+        id: `log_cache_${Date.now().toString(36)}`,
+        role: "pm",
+        agentName: "Iris · 产品研究员",
+        stage: "缓存复用",
+        message:
+          "命中相同需求短期缓存，已复用 30 分钟内已生成并质检通过的双路结果（零 Token 消耗）。",
+        timestamp: Date.now(),
+        kind: "handoff",
+      };
+
+      const hydrated = await updateProject(id, (cur) => ({
+        ...cur,
+        title: cached.title,
+        tagline: cached.tagline,
+        category: cached.category,
+        status: "completed",
+        runtimeMode: cached.runtimeMode,
+        winnerTrack: cached.winnerTrack,
+        selectedTrack: cached.selectedTrack,
+        prd: cached.prd,
+        trackA: cached.trackA,
+        trackB: cached.trackB,
+        judge: cached.judge,
+        logs: [...cached.logs, cacheLog],
+      }));
+
+      if (hydrated) {
+        const encoder = new TextEncoder();
+        const frames = [
+          { type: "meta", projectId: hydrated.id, idea: hydrated.idea, title: hydrated.title },
+          { type: "mode", mode: hydrated.runtimeMode, reason: "命中相同需求短期缓存，直接复用已验证结果" },
+          { type: "log", entry: cacheLog },
+          { type: "complete", project: hydrated },
+        ]
+          .map((ev) => `data: ${JSON.stringify(ev)}\n\n`)
+          .join("");
+
+        return new Response(encoder.encode(frames), {
+          headers: {
+            "Content-Type": "text/event-stream; charset=utf-8",
+            "Cache-Control": "no-cache, no-transform",
+            Connection: "keep-alive",
+            "X-Accel-Buffering": "no",
+          },
+        });
+      }
+    }
+  }
+
+  // Soft quota guard: when LLM is configured, check per-IP hourly & site daily limits.
+  // Never reject with 429/500 — degrade cleanly to DEMO fallback mode instead.
+  let forceFallbackReason: string | undefined;
+  if (getLlmRuntimeInfo().configured) {
+    const clientIp = extractClientIp(req);
+    const quota = await checkAndConsumeLlmQuota(clientIp);
+    if (!quota.allowed) {
+      forceFallbackReason = quota.reason;
+    }
+  }
+
   const freshProject = rerun
     ? (await updateProject(id, (cur) => ({
         ...cur,
@@ -65,7 +143,9 @@ export async function POST(
 
       try {
         controller.enqueue(encoder.encode(": connected\n\n"));
-        for await (const event of runRacePipeline(freshProject, req.signal)) {
+        for await (const event of runRacePipeline(freshProject, req.signal, {
+          forceFallbackReason,
+        })) {
           if (req.signal.aborted) {
             closed = true;
             break;

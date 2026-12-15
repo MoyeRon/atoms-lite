@@ -13,6 +13,14 @@ export interface DbDriver {
   deleteProject(id: string): Promise<boolean>;
   getAppState(projectId: string, track: string): Promise<string | null>;
   saveAppState(projectId: string, track: string, stateJson: string): Promise<void>;
+  countDailyLlmRuns(dayKey: string): Promise<number>;
+  countIpLlmRunsSince(ip: string, sinceMs: number): Promise<number>;
+  recordLlmRun(ip: string, dayKey: string): Promise<void>;
+  findRecentCompletedByIdea(
+    idea: string,
+    excludeId: string,
+    maxAgeMs: number,
+  ): Promise<ProjectRecord | null>;
 }
 
 interface SqliteStatement {
@@ -84,6 +92,16 @@ export class SqliteDbDriver implements DbDriver {
         updated_at INTEGER NOT NULL,
         PRIMARY KEY (project_id, track)
       );
+
+      CREATE TABLE IF NOT EXISTS llm_usage (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ip TEXT NOT NULL,
+        day_key TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_llm_usage_lookup
+        ON llm_usage (day_key, ip, created_at);
     `);
 
     this.db = db;
@@ -175,5 +193,62 @@ export class SqliteDbDriver implements DbDriver {
          DO UPDATE SET state_json = excluded.state_json, updated_at = excluded.updated_at`,
       )
       .run(projectId, track, stateJson, Date.now());
+  }
+
+  async countDailyLlmRuns(dayKey: string): Promise<number> {
+    const row = this.getDb()
+      .prepare("SELECT COUNT(*) AS cnt FROM llm_usage WHERE day_key = ?")
+      .get(dayKey);
+    if (!row) return 0;
+    const normalized = { ...row };
+    return Number(normalized.cnt ?? 0);
+  }
+
+  async countIpLlmRunsSince(ip: string, sinceMs: number): Promise<number> {
+    const row = this.getDb()
+      .prepare(
+        "SELECT COUNT(*) AS cnt FROM llm_usage WHERE ip = ? AND created_at >= ?",
+      )
+      .get(ip, sinceMs);
+    if (!row) return 0;
+    const normalized = { ...row };
+    return Number(normalized.cnt ?? 0);
+  }
+
+  async recordLlmRun(ip: string, dayKey: string): Promise<void> {
+    this.getDb()
+      .prepare(
+        "INSERT INTO llm_usage (ip, day_key, created_at) VALUES (?, ?, ?)",
+      )
+      .run(ip, dayKey, Date.now());
+  }
+
+  async findRecentCompletedByIdea(
+    idea: string,
+    excludeId: string,
+    maxAgeMs: number,
+  ): Promise<ProjectRecord | null> {
+    const normalizedTarget = idea.trim().toLowerCase();
+    const minTs = Date.now() - maxAgeMs;
+    const rows = this.getDb()
+      .prepare(
+        "SELECT data_json FROM projects WHERE id != ? AND updated_at >= ? ORDER BY updated_at DESC LIMIT 30",
+      )
+      .all(excludeId, minTs);
+
+    for (const r of rows) {
+      const proj = rowToProject(r);
+      if (
+        proj &&
+        proj.status === "completed" &&
+        !proj.isPreset &&
+        proj.trackA?.html &&
+        proj.trackB?.html &&
+        proj.idea.trim().toLowerCase() === normalizedTarget
+      ) {
+        return proj;
+      }
+    }
+    return null;
   }
 }

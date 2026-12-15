@@ -138,3 +138,30 @@ export async function saveAppState(
   const db = await getDb();
   await db.saveAppState(projectId, track, JSON.stringify(state));
 }
+
+export async function countDailyLlmRuns(dayKey: string): Promise<number> {
+  const db = await getDb();
+  return db.countDailyLlmRuns(dayKey);
+}
+
+export async function countIpLlmRunsSince(
+  ip: string,
+  sinceMs: number,
+): Promise<number> {
+  const db = await getDb();
+  return db.countIpLlmRunsSince(ip, sinceMs);
+}
+
+export async function recordLlmRun(ip: string, dayKey: string): Promise<void> {
+  const db = await getDb();
+  await db.recordLlmRun(ip, dayKey);
+}
+
+export async function findRecentCompletedByIdea(
+  idea: string,
+  excludeId: string,
+  maxAgeMs: number,
+): Promise<ProjectRecord | null> {
+  const db = await getDb();
+  return db.findRecentCompletedByIdea(idea, excludeId, maxAgeMs);
+}

@@ -44,6 +44,11 @@ flowchart LR
   - 在线预览时自动防抖同步至后端 `/api/apps/:id/state?track=A|B`，跨无痕窗口或刷新依旧保留数据。
 - **平台项目与赛马过程**：直接使用 Node 24 内置 `node:sqlite`（WAL 模式，默认落盘 `./data/atoms-lite.db`），同机启动无需额外安装数据库或原生 C++ 编译依赖，重启容器数据持久留存。
 
+#### 3. 防刷 Token 与配额熔断（`deploy/nginx.conf` + `src/lib/llm/quota.ts`）
+- **Nginx 网关限流**：仅针对 `POST /api/projects/*/generate` 限制单 IP 速率 `2r/m`（`burst=2`）与并发 `≤ 2`，不影响首页、预置广场、预览和状态接口的正常访问；
+- **相同想法 30 分钟去重复用**：短时间内提交相同 `idea` 直接复用近期已通过 QA 的结果，零 Token 消耗；
+- **单 IP / 全站每日软配额自动降级**：通过 `IP_HOURLY_LLM_LIMIT`（默认 `4` 次/小时）与 `DAILY_LLM_LIMIT`（默认 `30` 次/天）持久化计数；触达上限后**不返回 429/500 报错**，而是无缝切换为 `DEMO 降级兜底` 模式照常交付完整可交互应用。
+
 ---
 
 ## 本地运行
