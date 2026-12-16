@@ -6,45 +6,39 @@ sequenceDiagram
     participant Nova as Nova · Track A 效率派
     participant Kael as Kael · Track B 体验派
     participant Vero as Vero · QA 评审官
-    database DB as node:sqlite WAL
+    participant DB as SQLite WAL
 
     User->>Edge: POST /api/projects (输入一句话想法)
     Edge->>DB: 写入项目元数据 + 4 个预置示范幂等检查
     Edge-->>User: 返回 projectId，进入 /workspace/[id]
     User->>Edge: POST /api/projects/:id/generate (SSE)
-    Note over Edge: Nginx 限流 2r/m + 30min 同想法去重 + IP/全站软配额检查
+    Note over Edge: Nginx 限流 2r/m + 30min 同想法去重 + 软配额检查
 
-    rect rgb(239, 246, 255)
-        Note over Iris: Stage 1 · 需求收敛与交接简报
-        Edge->>Iris: 发送想法与结构化 JSON 约束
-        Iris->>Iris: DeepSeek-Flash (JSON / Fallback PRD)
-        Iris-->>Edge: 输出 PRD + Track A / B 差异化简报
-        Edge->>DB: 持久化 PRD，刷新不断档
-        Edge-->>User: SSE event: prd + log(handoff)
+    Note over Iris: Stage 1 · 需求收敛与交接简报
+    Edge->>Iris: 发送想法与结构化 JSON 约束
+    Iris->>Iris: DeepSeek-Flash (JSON / Fallback PRD)
+    Iris-->>Edge: 输出 PRD + Track A/B 差异化简报
+    Edge->>DB: 持久化 PRD，刷新不断档
+    Edge-->>User: SSE event: prd + log(handoff)
+
+    Note over Nova,Kael: Stage 2 · 双路并发赛马 (550ms 错峰 + SSE 心跳)
+    par Track A (0ms 起跑 · temp 0.5)
+        Edge->>Nova: 下发效率工作台指令 + ATOMS_DB 协议
+        Nova-->>Edge: 流式增量 HTML (thinking: disabled, max_tokens: 262K)
+        Edge-->>User: SSE event: track:progress + track:done
+    and Track B (550ms 起跑 · temp 0.72)
+        Edge->>Kael: 下发深色驾驶舱指令 + ATOMS_DB 协议
+        Kael-->>Edge: 流式增量 HTML (Bento + SVG 可视化)
+        Edge-->>User: SSE event: track:progress + track:done
     end
 
-    rect rgb(236, 253, 245)
-        Note over Nova,Kael: Stage 2 · 双路并发赛马 (550ms 错峰 + SSE 心跳)
-        par Track A (0ms 起跑 · temp 0.5)
-            Edge->>Nova: 下发效率工作台指令 + ATOMS_DB 协议
-            Nova-->>Edge: 流式增量字节 (thinking: disabled, max_tokens: 262K)
-            Edge-->>User: SSE event: track:progress + track:done
-        and Track B (550ms 起跑 · temp 0.72)
-            Edge->>Kael: 下发深色驾驶舱指令 + ATOMS_DB 协议
-            Kael-->>Edge: 流式增量字节 (Bento + SVG 可视化)
-            Edge-->>User: SSE event: track:progress + track:done
-        end
-    end
-
-    rect rgb(255, 251, 235)
-        Note over Vero: Stage 3 · 6 项静态 QA 门禁 + 四维评分裁定
-        Edge->>Vero: 提交双路完整单文件 HTML
-        Vero->>Vero: 校验完整闭合 / 零外链 / 交互 / 持久化 / 无原生弹窗 / JS 语法
-        Vero-->>Edge: 四维评分卡 (各 25 分) + 推荐胜出 Track
-        Edge->>DB: 落盘最终双路产物、评分卡与全流程日志
-        Edge-->>User: SSE event: judge + complete
-    end
+    Note over Vero: Stage 3 · 6 项静态 QA 门禁 + 四维评分裁定
+    Edge->>Vero: 提交双路完整单文件 HTML
+    Vero->>Vero: 校验闭合 / 零外链 / 交互 / 持久化 / 无弹窗 / JS 语法
+    Vero-->>Edge: 四维评分卡 (各 25 分) + 推荐胜出 Track
+    Edge->>DB: 落盘最终双路产物、评分卡与全流程日志
+    Edge-->>User: SSE event: judge + complete
 
     User->>Edge: 同源 iframe 预览 (Split View) / 操作数据
-    Edge->>DB: window.ATOMS_DB 同步 localStorage + /api/apps/:id/state
+    Edge->>DB: window.ATOMS_DB 同步 localStorage + state 接口
     User->>Edge: 分享 /share/[id] 或一键导出离线单文件 .html

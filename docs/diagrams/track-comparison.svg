@@ -61,7 +61,7 @@
   <text x="462" y="121" font-size="12" font-weight="700" fill="#ffffff">Vero · 质检评审官</text>
 
   <text x="412" y="156" font-size="12" font-weight="700" fill="#92400e">6 项静态 QA 门禁 (一票否决)</text>
-  <text x="412" y="178" font-size="11" fill="#78350f">1. DOCTYPE 与 &lt;/html&gt; 完整闭合</text>
+  <text x="412" y="178" font-size="11" fill="#78350f">1. DOCTYPE 与 HTML 标签完整闭合</text>
   <text x="412" y="198" font-size="11" fill="#78350f">2. 零外部 CDN / http 外链脚本样式</text>
   <text x="412" y="218" font-size="11" fill="#78350f">3. 包含真实表单控件与事件绑定</text>
   <text x="412" y="238" font-size="11" fill="#78350f">4. 接入 ATOMS_DB 双层持久化桥接</text>
