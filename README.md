@@ -1,6 +1,10 @@
 # Atoms Lite // AI 多智能体赛马应用工厂
 
 > 一句话输入 → 产品研究员拆解 → 双路并发工程师赛马 → 自动 QA 打分择优，实时交付**可打开、能真实交互、数据刷新不丢失**的单文件网页应用。支持**瑞士编辑风黑白配色一键切换**。
+>
+> - **线上可测链接（免登录，支持无痕访问）**：http://39.105.68.86/
+> - **健康与配额探针**：http://39.105.68.86/api/health
+> - **开源仓库**：https://github.com/MoyeRon/atoms-lite
 
 ---
 
@@ -32,6 +36,10 @@
 ---
 
 ## 系统架构与赛马流程
+
+![Atoms Lite 系统架构拓扑图](docs/diagrams/system-architecture.svg)
+
+![Track A vs Track B 双路赛马对比与 Vero 评分](docs/diagrams/track-comparison.svg)
 
 ```mermaid
 flowchart LR
@@ -90,9 +98,21 @@ LLM_API_KEY="" LLM_MOCK_MODE=true npm run build && LLM_API_KEY="" npm run start
 
 ---
 
-## Google Cloud 单机部署指南（GCE VM + Docker + SQLite）
+## 云主机单机部署指南（Alibaba Cloud ECS / GCE）
 
-适合在 Google Compute Engine (GCE) 单台虚拟机上直接启动应用与本地 SQLite 持久化数据库（通过 `./data:/app/data` 卷挂载）：
+### 方案 A · 阿里云 ECS 原生部署（当前线上采用：Node 24 + systemd + Nginx + SQLite）
+- **实机环境**：Alibaba Cloud Linux 3 + Node.js `v24.9.0`（内置 `node:sqlite` WAL）+ `nginx/1.24.0` + `systemd` 守护。
+- **构建与静态资源同步**：
+  ```bash
+  NODE_OPTIONS="--max-old-space-size=1536" npm run build
+  rm -rf .next/standalone/.next/static && cp -r .next/static .next/standalone/.next/static
+  systemctl restart atoms-lite
+  ```
+- **线上探针**：访问 `http://39.105.68.86/api/health` 确认 `db: "sqlite"`、`primaryModel: "deepseek-flash"` 与 `ok: true`。
+
+### 方案 B · GCE / 通用 Linux 单机 Docker Compose 一键部署
+
+适合在 Google Compute Engine (GCE) 或任意 Linux 虚拟机上通过 `./data:/app/data` 卷挂载启动：
 
 1. 在 GCE VM 安装 Docker 并放行防火墙 `80`（或 `3000`）端口；
 2. 拉取代码并配置 DeepSeek Key：

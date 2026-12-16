@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 540" width="1040" height="540">
+  <defs>
+    <linearGradient id="canvasBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="trackAGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <linearGradient id="trackBGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#131a26"/>
+      <stop offset="100%" stop-color="#0b0f17"/>
+    </linearGradient>
+    <linearGradient id="judgeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <filter id="drop" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1040" height="540" rx="16" fill="url(#canvasBg)"/>
+
+  <!-- Title -->
+  <text x="36" y="40" font-size="20" font-weight="700" fill="#0f172a">双路并发赛马设计：Nova（效率工作台派）vs Kael（精致体验派）</text>
+  <text x="36" y="62" font-size="12" fill="#475569">非单纯换色，而是从起跑参数、DOM 骨架到交互范式全面分化，最终由 Vero 进行 6 门禁校验与四维裁决</text>
+
+  <!-- Left Card: Track A Nova -->
+  <rect x="32" y="84" width="336" height="424" rx="14" fill="url(#trackAGrad)" stroke="#10b981" stroke-width="2" filter="url(#drop)"/>
+  <rect x="52" y="102" width="118" height="26" rx="13" fill="#059669"/>
+  <text x="66" y="120" font-size="12" font-weight="700" fill="#ffffff">Track A · Nova</text>
+  <text x="182" y="120" font-size="14" font-weight="700" fill="#065f46">效率工作台派</text>
+
+  <text x="52" y="152" font-size="12" font-weight="700" fill="#0f172a">1. 并发参数与视觉风格</text>
+  <text x="52" y="172" font-size="11" fill="#334155">• 0ms 立即起跑 · 温度 temp = 0.50</text>
+  <text x="52" y="190" font-size="11" fill="#334155">• 明亮 SaaS 编辑台 (#f6f8fb + 翠绿 #059669)</text>
+
+  <text x="52" y="224" font-size="12" font-weight="700" fill="#0f172a">2. 信息架构与交互重心</text>
+  <text x="52" y="244" font-size="11" fill="#334155">• 顶部单行快速录入栏 + 即时搜索筛选</text>
+  <text x="52" y="262" font-size="11" fill="#334155">• 紧凑列表 / 双栏侧边履历 / 滑块对比表格</text>
+  <text x="52" y="280" font-size="11" fill="#334155">• 最少点击完成新增、切换状态与归档</text>
+
+  <!-- Mini Wireframe A -->
+  <rect x="52" y="300" width="296" height="114" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2"/>
+  <rect x="64" y="312" width="272" height="20" rx="4" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="72" y="326" font-size="10" fill="#065f46">快速录入输入框 + [一键添加] + 状态筛选栏</text>
+  <rect x="64" y="340" width="272" height="18" rx="3" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="64" y="364" width="272" height="18" rx="3" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="64" y="388" width="272" height="18" rx="3" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Live Benchmark A -->
+  <rect x="52" y="428" width="296" height="62" rx="8" fill="#065f46"/>
+  <text x="68" y="452" font-size="12" font-weight="700" fill="#ecfdf5">线上 DeepSeek-Flash 实测 (番茄专注台)</text>
+  <text x="68" y="474" font-size="12" fill="#a7f3d0">31.8 KB · 耗时 20.9s · QA 6/6 · 98 分</text>
+
+  <!-- Center Card: Vero QA Judge -->
+  <rect x="392" y="84" width="256" height="424" rx="14" fill="url(#judgeGrad)" stroke="#f59e0b" stroke-width="2" filter="url(#drop)"/>
+  <rect x="444" y="102" width="152" height="28" rx="14" fill="#d97706"/>
+  <text x="462" y="121" font-size="12" font-weight="700" fill="#ffffff">Vero · 质检评审官</text>
+
+  <text x="412" y="156" font-size="12" font-weight="700" fill="#92400e">6 项静态 QA 门禁 (一票否决)</text>
+  <text x="412" y="178" font-size="11" fill="#78350f">1. DOCTYPE 与 &lt;/html&gt; 完整闭合</text>
+  <text x="412" y="198" font-size="11" fill="#78350f">2. 零外部 CDN / http 外链脚本样式</text>
+  <text x="412" y="218" font-size="11" fill="#78350f">3. 包含真实表单控件与事件绑定</text>
+  <text x="412" y="238" font-size="11" fill="#78350f">4. 接入 ATOMS_DB 双层持久化桥接</text>
+  <text x="412" y="258" font-size="11" fill="#78350f">5. 禁用原生 alert / confirm / prompt</text>
+  <text x="412" y="278" font-size="11" fill="#78350f">6. new Function() 解析脚本语法零报错</text>
+
+  <line x1="412" y1="296" x2="628" y2="296" stroke="#fcd34d" stroke-width="1.5"/>
+
+  <text x="412" y="320" font-size="12" font-weight="700" fill="#92400e">四维评分卡 (满分 100 分)</text>
+  <text x="412" y="342" font-size="11" fill="#78350f">• 结构完整性 (25 分)</text>
+  <text x="412" y="362" font-size="11" fill="#78350f">• 交互深度与无阻塞反馈 (25 分)</text>
+  <text x="412" y="382" font-size="11" fill="#78350f">• 持久化同步接入完整度 (25 分)</text>
+  <text x="412" y="402" font-size="11" fill="#78350f">• 需求契合度与界面质感 (25 分)</text>
+
+  <rect x="412" y="424" width="216" height="66" rx="8" fill="#78350f"/>
+  <text x="428" y="448" font-size="12" font-weight="700" fill="#fef3c7">自动裁定 + 人工复核</text>
+  <text x="428" y="468" font-size="11" fill="#fde68a">推荐胜出轨 · 工作区一键切换</text>
+  <text x="428" y="482" font-size="11" fill="#fde68a">Split View 双栏实时同屏对照</text>
+
+  <!-- Connector Arrows to Judge -->
+  <polyline points="368,296 388,296" fill="none" stroke="#10b981" stroke-width="2.5"/>
+  <polygon points="384,290 394,296 384,302" fill="#10b981"/>
+  <polyline points="672,296 652,296" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+  <polygon points="656,290 646,296 656,302" fill="#f59e0b"/>
+
+  <!-- Right Card: Track B Kael -->
+  <rect x="672" y="84" width="336" height="424" rx="14" fill="url(#trackBGrad)" stroke="#f59e0b" stroke-width="2" filter="url(#drop)"/>
+  <rect x="692" y="102" width="118" height="26" rx="13" fill="#f59e0b"/>
+  <text x="706" y="120" font-size="12" font-weight="700" fill="#0f172a">Track B · Kael</text>
+  <text x="822" y="120" font-size="14" font-weight="700" fill="#fde68a">精致体验派</text>
+
+  <text x="692" y="152" font-size="12" font-weight="700" fill="#f8fafc">1. 并发参数与视觉风格</text>
+  <text x="692" y="172" font-size="11" fill="#cbd5e1">• 错峰 +550ms 起跑 · temp = 0.72</text>
+  <text x="692" y="190" font-size="11" fill="#cbd5e1">• 深邃交互驾驶舱 (#0b0f17 + 琥珀金 #f59e0b)</text>
+
+  <text x="692" y="224" font-size="12" font-weight="700" fill="#f8fafc">2. 信息架构与交互重心</text>
+  <text x="692" y="244" font-size="11" fill="#cbd5e1">• 顶部多维 KPI 指标条 + 数据统计总览</text>
+  <text x="692" y="262" font-size="11" fill="#cbd5e1">• 暗夜 Bento 网格 / 三列泳道看板</text>
+  <text x="692" y="280" font-size="11" fill="#cbd5e1">• 抽屉 / 弹窗详情 + 内联 SVG 可视化图表</text>
+
+  <!-- Mini Wireframe B -->
+  <rect x="692" y="300" width="296" height="114" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+  <rect x="704" y="312" width="84" height="24" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+  <rect x="798" y="312" width="84" height="24" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <rect x="892" y="312" width="84" height="24" rx="4" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
+  <rect x="704" y="344" width="176" height="58" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+  <text x="716" y="376" font-size="10" fill="#e2e8f0">SVG 分布图表 + Bento 卡片</text>
+  <rect x="890" y="344" width="86" height="58" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+  <text x="900" y="376" font-size="10" fill="#fbbf24">详情抽屉</text>
+
+  <!-- Live Benchmark B -->
+  <rect x="692" y="428" width="296" height="62" rx="8" fill="#f59e0b"/>
+  <text x="708" y="452" font-size="12" font-weight="700" fill="#0f172a">线上 DeepSeek-Flash 实测 (胜出推荐)</text>
+  <text x="708" y="474" font-size="12" font-weight="600" fill="#451a03">31.3 KB · 耗时 20.9s · QA 6/6 · 99 分</text>
+</svg>

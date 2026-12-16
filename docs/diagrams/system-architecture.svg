@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 640" width="1040" height="640">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef2ff"/>
+    </linearGradient>
+    <linearGradient id="edgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="appGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="irisGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="novaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#d1fae5"/>
+    </linearGradient>
+    <linearGradient id="kaelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="veroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="dbGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#ecfeff"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect x="0" y="0" width="1040" height="640" rx="16" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <text x="36" y="40" font-size="20" font-weight="700" fill="#0f172a">Atoms Lite 全栈系统架构与单机双层持久化拓扑</text>
+  <text x="36" y="62" font-size="12" fill="#475569">阿里云 ECS 生产部署 (http://39.105.68.86/) · Next.js 15 Standalone · Node 24 node:sqlite · DeepSeek Race Mode</text>
+
+  <!-- Tier 1: Client & Nginx Edge -->
+  <rect x="32" y="84" width="976" height="86" rx="12" fill="url(#edgeGrad)" filter="url(#cardShadow)"/>
+  <text x="54" y="110" font-size="13" font-weight="700" fill="#38bdf8">LAYER 1 · 公网访问与边缘防刷网关 (Port 80)</text>
+
+  <rect x="54" y="122" width="380" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="70" y="145" font-size="12" font-weight="600" fill="#f8fafc">浏览器客户机 (免注册无痕访问 · 瑞士编辑风 浅色/深色一键切换)</text>
+
+  <polyline points="434,140 486,140" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="484,135 494,140 484,145" fill="#38bdf8"/>
+
+  <rect x="496" y="122" width="490" height="36" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+  <text x="512" y="145" font-size="12" font-weight="600" fill="#e0f2fe">Nginx /generate 限流 2r/m (burst=2) · proxy_buffering off 保障 SSE</text>
+
+  <!-- Connector Tier 1 -> Tier 2 -->
+  <polyline points="520,170 520,192" fill="none" stroke="#475569" stroke-width="2"/>
+  <polygon points="515,190 520,200 525,190" fill="#475569"/>
+
+  <!-- Tier 2: Next.js 15 App & Multi-Agent Orchestrator -->
+  <rect x="32" y="202" width="976" height="196" rx="12" fill="url(#appGrad)" stroke="#cbd5e1" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="54" y="228" font-size="13" font-weight="700" fill="#0f172a">LAYER 2 · Next.js 15 Standalone + systemd (127.0.0.1:3000) 多智能体编排与可视化工作区</text>
+
+  <!-- Left: UI & Routes -->
+  <rect x="52" y="244" width="236" height="136" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="68" y="268" font-size="13" font-weight="700" fill="#0f172a">前端工作区与路由</text>
+  <text x="68" y="290" font-size="11" fill="#334155">• / 首页想法输入 + 4 预置广场</text>
+  <text x="68" y="310" font-size="11" fill="#334155">• /workspace/[id] 赛马双栏对比</text>
+  <text x="68" y="330" font-size="11" fill="#334155">• /share/[id] 独立成果分享页</text>
+  <text x="68" y="350" font-size="11" fill="#334155">• 桌面/手机视口 + 离线 .html 导出</text>
+  <text x="68" y="368" font-size="11" fill="#059669" font-weight="600">• 手动停止 / 随时重新赛马</text>
+
+  <!-- Connector UI <-> Orchestrator -->
+  <polyline points="288,312 316,312" fill="none" stroke="#64748b" stroke-width="2"/>
+  <polygon points="314,307 324,312 314,317" fill="#64748b"/>
+
+  <!-- Right: Orchestrator 3 Stages -->
+  <rect x="326" y="244" width="660" height="136" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+  <text x="342" y="266" font-size="12" font-weight="700" fill="#1e293b">三阶段 SSE 实时流式编排器 (src/lib/agents/orchestrator.ts)</text>
+
+  <!-- Iris -->
+  <rect x="342" y="278" width="154" height="88" rx="8" fill="url(#irisGrad)" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="354" y="300" font-size="12" font-weight="700" fill="#1d4ed8">1. Iris · 产品研究员</text>
+  <text x="354" y="320" font-size="11" fill="#1e3a8a">提炼用户痛点与状态</text>
+  <text x="354" y="338" font-size="11" fill="#1e3a8a">输出双路差异化简报</text>
+  <text x="354" y="356" font-size="10" fill="#2563eb" font-weight="600">PRD JSON + Handoff</text>
+
+  <polyline points="496,322 518,322" fill="none" stroke="#3b82f6" stroke-width="1.8"/>
+  <polygon points="516,317 524,322 516,327" fill="#3b82f6"/>
+
+  <!-- Nova & Kael -->
+  <rect x="526" y="274" width="218" height="44" rx="8" fill="url(#novaGrad)" stroke="#10b981" stroke-width="1.2"/>
+  <text x="538" y="294" font-size="11" font-weight="700" fill="#065f46">2A. Nova · 效率工作台派 (0ms)</text>
+  <text x="538" y="310" font-size="10" fill="#047857">浅色高密度台面 · temp 0.5 · SSE</text>
+
+  <rect x="526" y="326" width="218" height="44" rx="8" fill="url(#kaelGrad)" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="538" y="346" font-size="11" font-weight="700" fill="#fbbf24">2B. Kael · 精致体验派 (+550ms)</text>
+  <text x="538" y="362" font-size="10" fill="#e2e8f0">深色驾驶舱 · Bento/SVG · temp 0.72</text>
+
+  <polyline points="744,322 768,322" fill="none" stroke="#d97706" stroke-width="1.8"/>
+  <polygon points="766,317 774,322 766,327" fill="#d97706"/>
+
+  <!-- Vero -->
+  <rect x="776" y="278" width="194" height="88" rx="8" fill="url(#veroGrad)" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="788" y="300" font-size="12" font-weight="700" fill="#b45309">3. Vero · 质检评审官</text>
+  <text x="788" y="320" font-size="11" fill="#78350f">6 项静态 QA (语法/闭合)</text>
+  <text x="788" y="338" font-size="11" fill="#78350f">4 维打分 (结构/交互/持久/视觉)</text>
+  <text x="788" y="356" font-size="10" fill="#d97706" font-weight="600">自动裁定推荐胜出轨道</text>
+
+  <!-- Connector Tier 2 -> Tier 3 -->
+  <polyline points="350,398 350,420" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <polygon points="345,418 350,428 355,418" fill="#2563eb"/>
+  <polyline points="720,398 720,420" fill="none" stroke="#059669" stroke-width="2"/>
+  <polygon points="715,418 720,428 725,418" fill="#059669"/>
+
+  <!-- Tier 3 Left: LLM Resilience -->
+  <rect x="32" y="430" width="478" height="90" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="50" y="454" font-size="13" font-weight="700" fill="#1d4ed8">LAYER 3 · DeepSeek 模型与四层防 500 容错引擎</text>
+  <text x="50" y="476" font-size="11" fill="#334155">• deepseek-flash (thinking: disabled, max_tokens: 262144, 400 自动钳位)</text>
+  <text x="50" y="496" font-size="11" fill="#334155">• 信号量并发<=2 + 指数退避 3x + 备用通道 + 5 类 10 套双布局兜底模板</text>
+
+  <!-- Tier 3 Right: Protection -->
+  <rect x="530" y="430" width="478" height="90" rx="12" fill="#ffffff" stroke="#fde68a" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="548" y="454" font-size="13" font-weight="700" fill="#b45309">防刷 Token 与配额熔断机制</text>
+  <text x="548" y="476" font-size="11" fill="#334155">• 30 分钟相同想法去重缓存：重复请求零 LLM Token 秒出近期高分方案</text>
+  <text x="548" y="496" font-size="11" fill="#334155">• SQLite 软配额 (单 IP 4/h · 全站 30/d)：超限自动切 DEMO 兜底不报错</text>
+
+  <!-- Connector Tier 3 -> Tier 4 -->
+  <polyline points="520,520 520,540" fill="none" stroke="#059669" stroke-width="2"/>
+  <polygon points="515,538 520,548 525,538" fill="#059669"/>
+
+  <!-- Tier 4: Persistence -->
+  <rect x="32" y="550" width="976" height="68" rx="12" fill="url(#dbGrad)" stroke="#10b981" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="52" y="576" font-size="13" font-weight="700" fill="#065f46">LAYER 4 · 单机 node:sqlite WAL + window.ATOMS_DB 双层数据持久化</text>
+  <text x="52" y="598" font-size="11" fill="#047857">平台库 /opt/atoms-lite/data/atoms-lite.db (projects, app_states, llm_usage)  &lt;-&gt;  注入 iframe 桥接器 (localStorage 离线可用 + /api/apps/:id/state 防抖落盘)</text>
+</svg>

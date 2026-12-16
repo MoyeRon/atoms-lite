@@ -1,0 +1,28 @@
+flowchart TD
+    Req["用户发起赛马请求 POST /api/projects/:id/generate"] --> Nginx["边缘网关 Nginx: 限流 2r/m + burst=2 + conn <= 2"]
+    Nginx -->|超过突发限制| N429["Nginx 快速拦截 HTTP 429 保护后端"]
+    Nginx -->|放行 SSE 长连接| Dedup{"30 分钟内相同想法已通过 QA?"}
+
+    Dedup -->|命中缓存| ZeroCost["零 Token 秒级复用近期高分产物 (0 LLM 调用)"]
+    Dedup -->|未命中| Quota{"SQLite 软配额检查 IP 4/h 或 Daily 30/d"}
+
+    Quota -->|达到上限| L4["Layer 4 软熔断: 零 500 切入双布局交互模板兜底"]
+    Quota -->|配额充足| L1["Layer 1 进程内信号量: 严格限制并发上游调用 <= 2"]
+
+    L1 --> Prim["Layer 3 主通道: DeepSeek deepseek-flash"]
+    Note1["thinking: disabled + max_tokens: 262144 + 400 范围自动钳位"]
+    Prim -.-> Note1
+
+    Prim -->|流式直出完整 HTML| QA["static QA 语法与闭合检查通过"]
+    Prim -->|429 / 5xx / 超时| L2["Layer 2 指数退避重试 1s -> 2s -> 4s + 随机抖动 (最多 3 次)"]
+    L2 -->|重试成功| QA
+    L2 -->|主通道耗尽| Backup{"是否配置 BACKUP_LLM_API_KEY?"}
+
+    Backup -->|是| BCall["Layer 3 备用模型通道 (标注 BACKUP)"]
+    Backup -->|否| L4
+    BCall -->|成功| QA
+    BCall -->|失败| L4
+
+    QA -->|通过| LiveOut["交付真实模型产物 (LIVE / BACKUP)"]
+    QA -->|语法异常或截断| L4
+    L4 --> DemoOut["交付 5 域 10 套差异化模板 (DEMO 降级兜底 · 永不返回 500)"]
